@@ -1,0 +1,9 @@
+node_modules/
+dist/
+
+# 60 uncompressed 4K master frames (~312MB). Regenerate with:
+#   node scripts/build-frames.mjs --force
+.frame-cache/
+
+.DS_Store
+*.log

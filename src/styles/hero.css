@@ -1,0 +1,344 @@
+/* ─────────────────────────────────────────────────────────────
+   HERO — 60-frame scroll sequence
+
+   The section is tall; the stage inside it is sticky. Scrolling the
+   section scrubs the frames, so the roof installs itself.
+
+   The white blend is a MASK on the frame, not an overlay, so a faint
+   sky wash can sit behind the footage and the whole thing reads as
+   printed onto the paper rather than dropped on top of it.
+   ───────────────────────────────────────────────────────────── */
+
+.hero {
+  position: relative;
+  height: 320vh;
+  background: var(--paper);
+}
+
+.hero__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+/* Faint sky wash sitting behind the masked footage. */
+.hero__stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(70% 50% at 50% 22%, var(--sky-mist), transparent 70%),
+    var(--paper);
+}
+
+.hero__frame {
+  position: absolute;
+  inset: 0;
+}
+
+.hero__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+
+  /* ── the white gradient blend ──
+     Four composited gradients. Black = keep, transparent = fade to paper.
+     The radial is the one doing the real work: it makes the footage
+     emerge from the page instead of sitting in a box.                     */
+  --veil-top: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.55) 12%, #000 34%);
+  --veil-bottom: linear-gradient(to top, transparent 0%, rgba(0, 0, 0, 0.4) 9%, #000 42%);
+  --veil-sides: linear-gradient(to right, transparent 0%, #000 15%, #000 85%, transparent 100%);
+  --veil-vig: radial-gradient(
+    var(--vig-x, 118%) var(--vig-y, 86%) at 50% 42%,
+    #000 38%,
+    rgba(0, 0, 0, 0.55) 68%,
+    transparent 100%
+  );
+
+  -webkit-mask-image: var(--veil-top), var(--veil-bottom), var(--veil-sides), var(--veil-vig);
+  mask-image: var(--veil-top), var(--veil-bottom), var(--veil-sides), var(--veil-vig);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* Fallback: no mask support -> paint the same fades in --paper on top. */
+@supports not (mask-composite: intersect) {
+  .hero__canvas {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .hero__veil {
+    background:
+      linear-gradient(to bottom, var(--paper) 0%, rgba(249, 250, 251, 0) 34%),
+      linear-gradient(to top, var(--paper) 0%, rgba(249, 250, 251, 0) 42%),
+      linear-gradient(to right, var(--paper) 0%, rgba(249, 250, 251, 0) 15%),
+      linear-gradient(to left, var(--paper) 0%, rgba(249, 250, 251, 0) 15%),
+      radial-gradient(118% 86% at 50% 42%, transparent 38%, var(--paper) 100%);
+  }
+}
+
+.hero__veil {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-hero-veil);
+  pointer-events: none;
+}
+
+/* Reading scrim. The headline is navy on a mid-tone house, so the copy side
+   gets pulled back toward paper. Horizontal on wide screens (copy sits left),
+   vertical on narrow ones (copy spans full width). */
+.hero__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-hero-veil);
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    rgba(249, 250, 251, 0.97) 0%,
+    rgba(249, 250, 251, 0.88) 22%,
+    rgba(249, 250, 251, 0.45) 42%,
+    rgba(249, 250, 251, 0) 62%
+  );
+}
+
+/* Very fine grain so the large flat paper areas do not band. */
+.hero__grain {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-hero-veil);
+  pointer-events: none;
+  opacity: 0.16;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+}
+
+/* ── copy ─────────────────────────────────────────────────── */
+
+.hero__copy {
+  position: relative;
+  z-index: var(--z-hero-copy);
+  width: min(100% - var(--gutter) * 2, var(--container));
+  margin-inline: auto;
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  height: 100%;
+  padding-block: clamp(5rem, 11vh, 8rem) clamp(3.5rem, 9vh, 6rem);
+}
+
+/* Keep the copy off the right half so the finished roof stays readable. */
+.hero__copy > * { max-width: min(100%, 60ch); }
+
+.hero__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-stretch: 112%;
+  color: var(--navy);
+  margin-bottom: clamp(1rem, 3vh, 2rem);
+}
+
+.hero__eyebrow .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 0 0 rgba(180, 83, 9, 0.5);
+  animation: pulse 2.6s var(--ease-out) infinite;
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(180, 83, 9, 0.45); }
+  70% { box-shadow: 0 0 0 12px rgba(180, 83, 9, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(180, 83, 9, 0); }
+}
+
+/* The three beats stack on top of each other and cross-fade. Height is
+   reserved for the tallest (three lines) so nothing below it shifts. */
+.hero__beats {
+  display: grid;
+  min-height: calc(var(--step-6) * 3.15);
+  align-content: start;
+  width: min(100%, 54ch);
+}
+
+.hero__h {
+  grid-area: 1 / 1;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: var(--step-6);
+  /* Instrument Serif italic has long descenders — under ~1.0 they collide. */
+  line-height: 1.02;
+  letter-spacing: -0.018em;
+  color: var(--navy);
+  margin: 0;
+  max-width: 14ch;
+  text-wrap: balance;
+}
+
+.hero__h em {
+  font-style: italic;
+  color: var(--ink);
+}
+
+.hero__h--2,
+.hero__h--3 {
+  opacity: 0;
+}
+
+.hero__sub {
+  margin-top: clamp(1.5rem, 4vh, 2.75rem);
+}
+
+.hero__sub p {
+  font-size: var(--step-0);
+  color: var(--muted);
+  margin: 0 0 var(--s-5);
+  line-height: 1.55;
+  max-width: 40ch; /* only the prose is measured — the CTA row stays wide */
+}
+
+.hero__cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+
+/* ── hud ──────────────────────────────────────────────────── */
+
+.hero__hud {
+  position: absolute;
+  z-index: var(--z-hero-copy);
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: clamp(1rem, 3.5vh, 2.25rem);
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+  pointer-events: none;
+}
+
+.hero__rail {
+  flex: 1;
+  height: 2px;
+  background: rgba(14, 21, 32, 0.12);
+  overflow: hidden;
+}
+
+.hero__rail span {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: var(--navy);
+  transform-origin: left;
+}
+
+.hero__scroll {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-stretch: 112%;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.hero__scroll span {
+  width: 26px;
+  height: 1px;
+  background: currentColor;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero__scroll span::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--navy);
+  animation: sweep 2.2s var(--ease-in-out) infinite;
+}
+
+@keyframes sweep {
+  0% { transform: translateX(-100%); }
+  60%, 100% { transform: translateX(100%); }
+}
+
+/* ── mobile ───────────────────────────────────────────────── */
+
+@media (max-width: 860px) {
+  /* Shorter scrub on a phone — the sequence still reads, and 280vh of hero
+     was nearly three screens before any content. */
+  .hero { height: 220vh; }
+  .hero__h { max-width: 13ch; }
+  .hero__beats { min-height: calc(var(--step-6) * 3.3); }
+
+  /* A portrait viewport does not crop the footage vertically, so the roof
+     always lands in the upper half — right where the headline wants to be.
+     Rather than fight it with an ever-heavier scrim, give the footage its own
+     stage across the top and set the copy on clean paper underneath. */
+  .hero__frame {
+    inset: 0 0 auto;
+    height: 46svh;
+  }
+
+  .hero__copy { align-content: end; }
+
+  /* No reading scrim needed — the copy is no longer over the image. */
+  .hero__scrim { display: none; }
+
+  /* Reserve for the tallest beat (four lines at this measure) so the CTA
+     underneath never moves as the beats swap. */
+  .hero__beats { min-height: calc(var(--step-6) * 4.3); }
+
+  .hero__canvas {
+    --veil-top: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.6) 6%, #000 15%);
+    /* Long bottom fade: the footage dissolves into the paper the copy sits on. */
+    --veil-bottom: linear-gradient(to top, transparent 0%, rgba(0, 0, 0, 0.45) 12%, #000 38%);
+    --veil-sides: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+    --veil-vig: radial-gradient(155% 96% at 50% 34%, #000 52%, rgba(0, 0, 0, 0.6) 80%, transparent 100%);
+  }
+}
+
+/* ── reduced motion: no pin, no scrub, finished roof, all copy ── */
+
+@media (prefers-reduced-motion: reduce) {
+  .hero {
+    height: auto;
+    min-height: 100svh;
+  }
+  .hero__stage {
+    position: relative;
+    height: auto;
+    min-height: 100svh;
+    padding-block: var(--s-9);
+  }
+  .hero__beats {
+    min-height: 0;
+    gap: var(--s-4);
+  }
+  .hero__h {
+    grid-area: auto;
+    opacity: 1 !important;
+    transform: none !important;
+    font-size: var(--step-4);
+  }
+  .hero__hud { display: none; }
+  .hero__scroll span::after,
+  .hero__eyebrow .dot { animation: none; }
+}

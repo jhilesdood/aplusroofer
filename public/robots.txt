@@ -1,0 +1,7 @@
+# CLIENT PREVIEW — DELETE THIS FILE AT LAUNCH.
+# The live page still carries placeholder credentials and testimonials
+# alongside the real business name, phone, and address. Keep it unindexed
+# until src/site.config.ts holds real values (DEMO_CONTENT = false).
+
+User-agent: *
+Disallow: /

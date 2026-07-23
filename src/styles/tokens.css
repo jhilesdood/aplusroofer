@@ -1,0 +1,93 @@
+/* ── A+ Roofer design tokens ─────────────────────────────────
+   Palette is sampled from the client's own assets:
+   navy from their CTA card, sky + shingle from the hero footage.
+   ──────────────────────────────────────────────────────────── */
+
+:root {
+  /* Surfaces — the hero veil fades to exactly --paper. Do not diverge. */
+  --paper: #f9fafb;
+  --paper-2: #ffffff;
+  --wash: #f1f4f8;
+  --shingle: #2f2325;
+
+  /* Ink */
+  --ink: #0e1520;
+  --navy: #182440;
+  --muted: #5b6472; /* 5.72:1 on --paper */
+  --muted-2: #6b7280; /* 4.63:1 on --paper — AA for small text */
+
+  /* Sky — sampled from the video.
+     --sky is decorative or sits on dark surfaces (6.59:1 on --shingle).
+     Anything sky-coloured on a light background uses --sky-ink instead. */
+  --sky: #8faed2;
+  --sky-ink: #5f87be; /* 3.69:1 on white — AA for large text */
+  --sky-deep: #4c7bb5; /* 4.37:1 on white */
+  --sky-mist: rgba(143, 174, 210, 0.14);
+
+  /* Urgency. Used sparingly — and for flagging unfilled placeholders. */
+  --amber: #b45309; /* on light surfaces */
+  --amber-on-dark: #f0a868; /* 7.70:1 on --navy, 7.57:1 on --shingle */
+
+  --line: rgba(14, 21, 32, 0.11);
+  --line-soft: rgba(14, 21, 32, 0.06);
+  --line-dark: rgba(255, 255, 255, 0.14);
+
+  /* Type */
+  --display: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --sans: 'Archivo', 'Helvetica Neue', Helvetica, sans-serif;
+
+  /* Floor is 13.3px — below that, uppercase tracked labels stop being
+     comfortably readable on a phone. */
+  --step--1: clamp(0.833rem, 0.8rem + 0.14vw, 0.875rem);
+  --step-0: clamp(1rem, 0.96rem + 0.18vw, 1.12rem);
+  --step-1: clamp(1.2rem, 1.12rem + 0.4vw, 1.5rem);
+  --step-2: clamp(1.5rem, 1.34rem + 0.8vw, 2.1rem);
+  --step-3: clamp(1.9rem, 1.6rem + 1.5vw, 3rem);
+  --step-4: clamp(2.4rem, 1.8rem + 3vw, 4.4rem);
+  --step-5: clamp(2.6rem, 1.8rem + 4vw, 5.4rem);
+  --step-6: clamp(2.5rem, 1.5rem + 5.2vw, 6.4rem);
+
+  /* Space — 4/8 rhythm */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: clamp(2rem, 4vw, 3rem);
+  /* Section rhythm is fluid — fixed 6rem gutters cost roughly a full extra
+     screen of scrolling on a phone. */
+  --s-8: clamp(2.5rem, 6vw, 4rem);
+  --s-9: clamp(3.5rem, 8vw, 6rem);
+  --s-10: clamp(4.5rem, 11vw, 8rem);
+
+  --gutter: clamp(1.25rem, 5vw, 4.5rem);
+  --measure: 62ch;
+  --container: 84rem;
+
+  --r-sm: 3px;
+  --r-md: 6px;
+  --r-lg: 12px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --t-fast: 160ms;
+  --t-base: 260ms;
+  --t-slow: 520ms;
+
+  /* Layers */
+  --z-hero-veil: 2;
+  --z-hero-copy: 3;
+  --z-sticky-bar: 40;
+  --z-header: 50;
+  --z-modal: 100;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-fast: 1ms;
+    --t-base: 1ms;
+    --t-slow: 1ms;
+  }
+}
